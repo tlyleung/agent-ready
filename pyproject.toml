@@ -1,0 +1,62 @@
+[project]
+name = "agent-ready"
+version = "0.1.0"
+description = "Agent-ready repository for AI-assisted development."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+agent-ready = "agent_ready.main:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.6.0",
+    "pytest>=9.0.3",
+    "ruff==0.15.16", # pinned so `uv run ruff` matches the ruff pre-commit hook rev
+    "ty==0.0.44", # pinned because ty may be volatile pre-1.0
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+# Minimal bug-catching guardrails; ruff-format handles layout, ty handles types.
+select = [
+  "ANN", # annotations — force typed signatures that feed ty and give agents contracts
+  "B",   # bugbear — flag likely-bug footguns before an agent commits them
+  "C4",  # comprehensions — drop needless list/dict wrapping in agent-written loops
+  "D",   # pydocstyle — docstrings are the context the next agent needs to edit safely
+  "E",   # pycodestyle errors — keep agent-generated code clean and reviewable
+  "F",   # pyflakes — undefined names & unused imports, the mistakes agents make most
+  "I",   # isort — deterministic import order so agent diffs stay small and reviewable
+  "PGH", # pygrep-hooks — ban blanket # noqa / # type: ignore that hide problems agents create
+  "PT",  # pytest-style — sound test idioms to back the TDD workflow
+  "PTH", # use pathlib over os.path — clearer file handling agents get right more often
+  "RUF", # ruff-specific — extra correctness lints
+  "S",   # bandit — block insecure patterns agents copy from training data (shell=True, eval)
+  "SIM", # simplify — collapse the verbose, redundant constructs agents tend to emit
+  "UP",  # pyupgrade — stop agents reintroducing deprecated, pre-modern Python idioms
+  "W",   # pycodestyle warnings — catch W605 invalid escapes (agents fumble regex/TeX)
+]
+ignore = [
+  "ANN401", # allow typing.Any where genuinely dynamic (e.g. JSONL row dicts)
+  "D105",   # docstrings on magic methods are optional
+  "D107",   # docstrings on __init__ are optional
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+# Tests don't need annotations or docstrings on every case, and asserts are the point.
+"tests/**" = ["ANN", "D", "S101"]
+# Empty package markers need no package docstring.
+"**/__init__.py" = ["D104"]
+
+[tool.ruff.format]
+quote-style = "double"
