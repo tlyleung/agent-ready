@@ -6,12 +6,8 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = []
 
-[project.scripts]
-agent-ready = "agent_ready.main:main"
-
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
+[tool.uv]
+package = false
 
 [dependency-groups]
 dev = [
@@ -49,14 +45,9 @@ ignore = [
   "D107",   # docstrings on __init__ are optional
 ]
 
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["ANN", "D", "S101"] # tests require asserts and don't need annotations/docstrings
+"**/__init__.py" = ["D104"]       # empty package markers don't need package docstring
+
 [tool.ruff.lint.pydocstyle]
 convention = "google"
-
-[tool.ruff.lint.per-file-ignores]
-# Tests don't need annotations or docstrings on every case, and asserts are the point.
-"tests/**" = ["ANN", "D", "S101"]
-# Empty package markers need no package docstring.
-"**/__init__.py" = ["D104"]
-
-[tool.ruff.format]
-quote-style = "double"
