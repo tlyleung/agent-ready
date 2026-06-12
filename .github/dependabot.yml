@@ -6,14 +6,8 @@ updates:
     schedule:
       interval: weekly
 
-  # Keep Python dev dependencies (uv) up to date.
+  # Keep Python dependencies (uv) up to date.
   - package-ecosystem: uv
-    directory: /
-    schedule:
-      interval: weekly
-
-  # Keep the pinned ruff pre-commit hook rev in step with the uv-managed ruff.
-  - package-ecosystem: pre-commit
     directory: /
     schedule:
       interval: weekly

@@ -11,14 +11,19 @@ uv run pre-commit install  # install the git pre-commit hook (once per clone)
 
 ## Pre-commit
 
-`.pre-commit-config.yaml` runs `ruff` (lint with `--fix`) and `ruff-format`, plus standard hooks. The ruff hook is pinned to match the `ruff` dev dependency. Run on demand with
+`.pre-commit-config.yaml` runs `ruff` (lint with `--fix`) and `ruff-format`, plus standard
+hooks. All three run as `local` hooks via `uv run …`, so they share the single uv-pinned dev
+dependency — there's no hook `rev` to keep in step with `pyproject.toml`. Run on demand with
 `uv run pre-commit run --all-files`.
 
-Type checking is `ty` (still pre-1.0) — a blocking `local` pre-commit hook runs
-`uv run ty check` over the whole project; check by hand with the same command. `ty` is a dev
-dependency, so the hook and the manual command stay on one pinned version.
+Type checking is `ty` (still pre-1.0) — a blocking `local` hook runs `uv run ty check` over the
+whole project; check by hand with the same command. `ty` is a dev dependency, so the hook and
+the manual command stay on one pinned version.
 
-The hooks lint/format/type-check only — pytest is left out and runs separately.
+The ruff hooks receive the staged files and `require_serial` (they rewrite files, so they stay
+scoped to the commit and let ruff self-parallelize); `ty` runs once over the whole project
+(`pass_filenames: false`) because type-checking is whole-program and read-only. The hooks
+lint/format/type-check only — pytest is left out and runs separately.
 
 ## CI and Claude Code hooks
 
@@ -38,7 +43,7 @@ Work test-first. For each new unit of behavior:
 1. Write the test in `tests/` first, expressing the intended behavior.
 2. Run it (`uv run pytest tests/test_foo.py::test_bar`) and confirm it fails for the *right*
    reason — not an import error or typo.
-3. Write the minimum code in `src/` to make it pass.
+3. Write the minimum code to make it pass.
 4. Refactor with the test green.
 
 The test drives the implementation, not the reverse. A commit may include both, but the test must have come first. The ruff and ty gates apply to test code too — though `tests/` are exempt from the annotation (`ANN`) and docstring (`D`) rules (see the per-file ignores in `pyproject.toml`).
