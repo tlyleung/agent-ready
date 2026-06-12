@@ -6,11 +6,20 @@ for linting and formatting, and [ty](https://docs.astral.sh/ty/) for type checki
 Quality is enforced in three layers: pre-commit hooks, Claude Code hooks,
 and CI, so generated code is checked no matter how it lands.
 
+## Using this template
+
+GitHub templates copy files, not repository settings, so after creating a repo
+from this one:
+
+1. **Rename the project** — `name` and `description` in `pyproject.toml`, and the
+   title of this README.
+2. **Install dependencies and git hook** (see Setup below).
+
 ## Setup
 
 ```bash
 uv sync                    # install dependencies into .venv
-uv run pre-commit install  # install the git pre-commit hook (once per clone)
+uv run pre-commit install  # install git pre-commit hook (once per clone)
 ```
 
 ## Common commands
